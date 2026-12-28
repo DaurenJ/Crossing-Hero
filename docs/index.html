@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#192e4c"><title>Crossing Hero</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas></canvas><div id="weather"></div><b id="sign">STOP</b>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3Q6 1 9 2L22 11Q23 12 22 13L9 22Q6 23 6 21Z"/></symbol>
+<symbol id="car" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 10L6 4Q7 3 9 3H16Q18 3 19 5L21 10Q23 10 23 13V20H19V18H5V20H1V13Q1 10 4 10M6 10H18L16 6H8ZM4 12V15H8V12ZM16 12V15H20V12Z"/></symbol>
+<symbol id="walk" viewBox="0 0 24 24"><circle cx="14" cy="3" r="2.7"/><path d="M4 12L8 8 13 7 16 12 20 13M12 8L10 14 15 17 16 22M10 14L8 19 4 22" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 3H10V21H5ZM14 3H19V21H14Z"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M2 8H6L13 3V21L6 16H2Z"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23Q3 14 3 10A9 9 0 0 1 21 10Q21 14 12 23M8 10A4 4 0 1 0 16 10A4 4 0 1 0 8 10"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M1 11L12 1L23 11H20V22H14V15H10V22H4V11Z"/></symbol>
+</defs></svg>
+<main>
+<div id="menu">
+<button id="album" aria-label="Photo album"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 6h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<h1>CROSSING<strong>HERO</strong></h1>
+<div id="actions">
+<button id="choose"><svg><use href="#pin"/></svg><span id="place"></span> ☰</button>
+<button class="primary" id="start"><svg><use href="#play"/></svg> PLAY</button>
+<button id="endless"><b>∞</b> Endless</button>
+</div></div>
+<div id="hud" hidden>
+<section><div class="counter"><svg><use href="#walk"/></svg><span id="p"></span></div><div id="timer"></div><div class="counter"><svg><use href="#car"/></svg><span id="c"></span></div></section>
+<button id="pauseBtn" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+<div id="moods" aria-hidden="true"></div><aside id="warning"></aside>
+<div id="control"><div id="state"></div><button id="switch"></button></div>
+</div>
+<div id="modal" hidden><article><h2></h2><div id="details"></div><div id="options"></div></article></div>
+<button id="sound" aria-label="Sound"><svg><use href="#audio"/></svg></button>
+<div id="postcard" hidden>
+<img id="view" alt="">
+<div id="destination"></div>
+<div id="souvenir"><div id="award"></div><div id="points"></div><div id="travel"></div><div id="credit"></div></div>
+</div>
+</main>
+<script src="three.min.js"></script><script src="sim.js"></script><script src="world.js"></script><script src="photos.js"></script><script src="app.js"></script></body></html>
