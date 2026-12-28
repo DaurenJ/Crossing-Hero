@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#192e4c"><title>Crossing Hero</title><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#192e4c"><title>Crossing Hero</title><meta name="description" content="Stop the cars, help everyone cross. Eight cities, one button."><meta property="og:title" content="Crossing Hero"><meta property="og:description" content="Stop the cars, help everyone cross. Eight cities, one button."><meta property="og:image" content="https://daurenj.github.io/Crossing-Hero/photos/1.webp"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30 3H70L97 30V70L70 97H30L3 70V30Z' fill='%23ed3439' stroke='white' stroke-width='6'/><path d='M22 44H78V56H22Z' fill='white'/></svg>"><link rel="stylesheet" href="style.css"></head>
 <body>
 <canvas></canvas><div id="weather"></div><b id="sign">STOP</b>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -16,13 +16,13 @@
 <h1>CROSSING<strong>HERO</strong></h1>
 <div id="actions">
 <button id="choose"><svg><use href="#pin"/></svg><span id="place"></span> ☰</button>
-<button class="primary" id="start"><svg><use href="#play"/></svg> PLAY</button>
-<button id="endless"><b>∞</b> Endless</button>
+<button class="primary" id="start"><svg><use href="#play"/></svg> <span id="playText">PLAY</span></button>
+<button id="endless"><b>∞</b> <span id="endlessText"></span></button>
 </div></div>
 <div id="hud" hidden>
 <section><div class="counter"><svg><use href="#walk"/></svg><span id="p"></span></div><div id="timer"></div><div class="counter"><svg><use href="#car"/></svg><span id="c"></span></div></section>
 <button id="pauseBtn" aria-label="Pause"><svg><use href="#pause"/></svg></button>
-<div id="moods" aria-hidden="true"></div><aside id="warning"></aside>
+<div id="moods" aria-hidden="true"></div><aside id="warning"></aside><div id="combo" aria-hidden="true"></div>
 <div id="control"><div id="state"></div><button id="switch"></button></div>
 </div>
 <div id="modal" hidden><article><h2></h2><div id="details"></div><div id="options"></div></article></div>

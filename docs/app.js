@@ -1,3 +1,8 @@
+const ru=/^(ru|kk)/i.test(navigator.language),L=(en,russian)=>ru?russian:en
+if(ru){
+ document.documentElement.lang='ru'
+ cities.splice(0,8,'Токио','Париж','Лондон','Нью-Йорк','Амстердам','Сингапур','Дубай','Астана')
+}
 const $=id=>document.getElementById(id),icon=name=>'<svg><use href="#'+name+'"/></svg>'
 let save={stars:[],best:0,sound:true},game,mode='menu',arm=0,ac,noise,lastAudio=0
 try{Object.assign(save,JSON.parse(localStorage.crossingHero1||'{}'))}catch{}
@@ -7,12 +12,15 @@ function audio(){
  if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}
  if(ac.state==='suspended')ac.resume()
 }
-function fx(k){
+function buzz(pattern){if(save.sound)try{navigator.vibrate?.(pattern)}catch{}}
+function fx(k,n=1){
+ if(k==='chain')combo(n)
+ if(k==='brake'){buzz(70);shake()}
  if(!ac||!save.sound)return
  let now=ac.currentTime
  if(k==='pass'&&now-lastAudio<.52)return
  if(k==='pass')lastAudio=now
- let [hz,end,len,vol,noisy]=({siren:[690,1060,.56,.034],whistle:[1710,2250,.24,.033],stop:[620,330,.17,.06],go:[440,920,.16,.055],horn:[325,307,.23,.03],pass:[690,240,.54,.033,true],step:[490,100,.082,.042,true],brake:[1900,870,.29,.054,true],win:[430,1250,.43,.062],loss:[222,88,.45,.055]})[k]
+ let [hz,end,len,vol,noisy]=({chain:[440*1.19**n,660*1.19**n,.22,.05],siren:[690,1060,.56,.034],whistle:[1710,2250,.24,.033],stop:[620,330,.17,.06],go:[440,920,.16,.055],horn:[325,307,.23,.03],pass:[690,240,.54,.033,true],step:[490,100,.082,.042,true],brake:[1900,870,.29,.054,true],win:[430,1250,.43,.062],loss:[222,88,.45,.055]})[k]
  let gain=ac.createGain(),o=noisy?ac.createBufferSource():ac.createOscillator(),f=o
  if(noisy){o.buffer=noise;f=ac.createBiquadFilter();f.type='bandpass';o.connect(f)}
  else o.type=k==='horn'?'triangle':'sine'
@@ -33,7 +41,9 @@ function init(level,infinite=false){
  city=level;half=lanes[city]*1.5;game=new Round(city,infinite,fx);arm=0
  street();town()
  $('place').textContent=(tour.indexOf(city)+1)+' · '+cities[city]
- $('weather').className=['','warm','','','','','',''][city]
+ $('weather').className=['petals','warm','rain','','','','',''][city]
+ $('combo').className='';dusk()
+ $('endlessText').textContent=L('Endless','Без конца')+(save.best?' · '+save.best:'')
 }
 function menu(level=city){
  init(level);mode='menu';$('menu').hidden=false;$('modal').hidden=$('hud').hidden=true
@@ -48,14 +58,14 @@ function dialog(title,details,buttons,grid=false){
  $('options').replaceChildren()
  for(let [content,action,label] of buttons){
  let b=document.createElement('button');b.innerHTML=content;b.onclick=action;b.ariaLabel=label
- if(label==='Continue'||label==='Next')b.className='primary'
+ if(label==='Continue'||label==='Next'||label==='Try again')b.className='primary'
  $('options').append(b)}
 }
 const home=[icon('home'),()=>menu(game.over==='win'?unlocked():city),'Home'],retry=['↻',()=>start(game.endless),'Restart']
 function pause(){
  if(mode!=='play')return
  cancelHold();mode='pause'
- dialog(cities[city],game.score+' pts'+(game.endless?' · Best '+save.best:'<br><small class="rating">'+starGoal(game)+'</small>'),[home,retry,[icon('play'),resume,'Continue']])
+ dialog(cities[city],game.score+L(' pts',' очков')+(game.endless?' · '+L('Best ','Рекорд ')+save.best:'<br><small class="rating">'+starGoal(game)+'</small>'),[home,retry,[icon('play'),resume,'Continue']])
 }
 function resume(){last=performance.now();mode='play';$('modal').hidden=true;audio()}
 let advanceAt=0
@@ -65,18 +75,27 @@ function advance(now){
  if(next!=null&&accessible(next))start(false,next)
 }
 function end(){
- cancelHold();mode='end';let g=game,win=g.over==='win',buttons=[home,retry]
+ cancelHold();mode='end';let g=game,win=g.over==='win'
  if(win){
  save.stars[city]=Math.max(g.stars,save.stars[city]||0)
- advanceAt=performance.now()+3000
+ advanceAt=performance.now()+6000
  persist();fx('win');showPhoto(city,true);return
- }else if(g.endless)save.best=Math.max(save.best,g.score)
- persist();fx('loss')
- let result=g.endless?'Best '+save.best+'<br>':''
- dialog(g.errors>=5?'5 × !':g.wait>=1?'Crowded!':g.jam>=1?'Traffic jam!':"Time’s up",result+g.score+' pts<br>'+icon('walk')+g.people+(g.endless?'':'/'+g.goalP)+'　'+icon('car')+g.cars+(g.endless?'':'/'+g.goalC),buttons)
+ }
+ const record=g.endless&&g.score>save.best
+ if(record)save.best=g.score
+ persist();fx(record?'win':'loss')
+ const why=g.errors>=5?[L('5 sudden stops','5 резких торможений'),L('Press STOP while the cars are still far away.','Жми STOP, пока машины ещё далеко.')]
+ :g.wait>=1?[L('Too crowded!','Слишком много людей!'),L('Stop the cars earlier so people do not wait too long.','Останавливай машины раньше: люди заждались.')]
+ :g.jam>=1?[L('Traffic jam!','Пробка!'),L('Press GO sooner, the cars waited too long.','Жми GO раньше: машины стояли слишком долго.')]
+ :[L('Time’s up','Время вышло'),g.people<g.goalP&&g.cars<g.goalC?L('Switch more often and keep everyone moving.','Переключай чаще, чтобы никто не стоял зря.'):g.people<g.goalP?L('Give people a little more time to cross.','Давай людям чуть больше времени на переход.'):L('Give the cars a little more time.','Давай машинам чуть больше времени.')]
+ const result=g.endless?(record?'<b class="record">'+L('New record!','Новый рекорд!')+'</b>':L('Best ','Рекорд ')+save.best)+'<br>':''
+ const buttons=[home]
+ if(g.endless&&navigator.share)buttons.push([L('Share','Поделиться'),()=>navigator.share({title:'Crossing Hero',text:L('My Crossing Hero score: ','Мой рекорд в Crossing Hero: ')+g.score,url:location.href.split(/[?#]/)[0]}).catch(()=>{}),'Share'])
+ buttons.push(['↻ '+L('Again','Ещё раз'),()=>start(g.endless),'Try again'])
+ dialog(why[0],result+g.score+L(' pts',' очков')+'<br>'+icon('walk')+g.people+(g.endless?'':'/'+g.goalP)+'　'+icon('car')+g.cars+(g.endless?'':'/'+g.goalC)+'<br><small class="rating">'+why[1]+'</small>',buttons)
 }
 $('choose').onclick=()=>{
- mode='map';dialog('World tour','',[home],true)
+ mode='map';dialog(L('World tour','Вокруг света'),'',[home],true)
  tour.forEach((i,rank)=>{
  let name=cities[i]
  let b=document.createElement('button');b.disabled=!accessible(i)
@@ -134,9 +153,34 @@ addEventListener('keydown',e=>{
  if(mode==='play')beginPress('space');else if(mode==='menu')start();else if(mode==='pause')resume();else if(mode==='end'){let next=tour[game.rank+1];if(game.over==='win'&&next!=null&&accessible(next))start(false,next);else start(game.endless)}}
  if(e.code==='Escape'&&!e.repeat){if(mode==='photo')return album();if(mode==='album')return menu();if(mode==='pause')resume();else pause()}
 })
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else {last=performance.now();if(mode==='end'&&game.over==='win'){advanceAt=last+3000;audio()}}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}else {last=performance.now();if(mode==='end'&&game.over==='win'){advanceAt=last+6000;audio()}}})
+// A clean cycle earns a growing bonus: show it, so the player wants to keep the streak.
+function combo(n){
+ if(mode!=='play')return
+ const node=$('combo')
+ node.innerHTML='<b>'+(n>=5?L('Perfect!','Идеально!'):n>1?L('Streak ×','Серия ×')+n:L('Clean!','Чисто!'))+'</b> +'+10*n
+ node.className='';void node.offsetWidth;node.className='show'+(n>=3?' hot':'')
+ buzz(18)
+}
+function shake(){
+ if(mode!=='play')return
+ canvas.classList.remove('shake');void canvas.offsetWidth;canvas.classList.add('shake')
+}
+// Endless play drifts from day to night and back every two minutes.
+let duskNow=-1
+function dusk(){
+ const v=game.endless&&mode!=='menu'?Math.round((.5-.5*Math.cos(game.time*Math.PI/60))*50)/50:0
+ if(v!==duskNow){duskNow=v;$('weather').style.setProperty('--dusk',v)}
+}
+// First two switches ever are explained in words; after that icons are enough.
+function lesson(g){
+ if(save.learned||g.rank||g.endless)return ''
+ if(!g.stop&&!g.walkers.some(w=>w.state===2)&&g.people<4)return g.walkers.some(w=>w.queued)?L('People are waiting — tap STOP','Люди ждут — нажми STOP'):''
+ if(g.stop&&g.people>=4)return L('Now let the cars go — tap GO','Теперь пусти машины — нажми GO')
+ if(!g.stop&&g.people>=4){save.learned=true;persist()}
+ return ''
+}
 function set(id,v){if($(id).dataset.v!==v){$(id).innerHTML=v;$(id).dataset.v=v}}
-const ru=/^(ru|kk)/i.test(navigator.language)
 const bubbles=[]
 function reactions(g){
  let count=0
@@ -183,10 +227,11 @@ function hud(){
  const signal=g.walk?icon('walk')+' ✓':clearing||g.stop?'•••':icon('car')+' ↑↓'
  const cooldown=Math.ceil(g.readyAt-g.time)
  const teach=g.rank>0&&cooldown<=0&&g.walkers.some(w=>w.state===2)&&!g.deadline
- const hint=g.boostUntil>g.time?icon('walk')+' ×1.5':cooldown>0?'↻ '+cooldown+'s':teach?(ru?'Зажми экран — люди ускорятся':'Hold screen to speed up walkers'):''
- $('state').classList.toggle('teach',!!teach)
- set('state',teach?'☝ '+hint:signal+(hint?'　'+hint:''))
- $('state').style.color=teach?'#fff':g.walk?'#64fca1':clearing||g.stop?gold:'#8bdbff'
+ const hint=g.boostUntil>g.time?icon('walk')+' ×1.5':cooldown>0?'↻ '+cooldown+'s':teach?L('Hold screen to speed up walkers','Зажми экран — люди ускорятся'):''
+ const learn=lesson(g)
+ $('state').classList.toggle('teach',!!(teach||learn))
+ set('state',learn?'☝ '+learn:teach?'☝ '+hint:signal+(hint?'　'+hint:''))
+ $('state').style.color=teach||learn?'#fff':g.walk?'#64fca1':clearing||g.stop?gold:'#8bdbff'
  const urgent=g.deadline?'🚑 GO · '+Math.max(1,Math.ceil(g.deadline-g.time)):'🚑 GO ✓'
  $('warning').classList.toggle('clear',g.priority&&!g.deadline&&g.alert<=0)
  set('warning',g.alert>0?'! −25　'+g.errors+'/5':g.priority?urgent:g.wait>.72?icon('walk')+' !':g.jam>.72?icon('car')+' !':'')
@@ -201,7 +246,7 @@ function frame(now){
  clock+=dt
  if(mode==='play'){
  for(let left=dt;left>0;left-=1/60)game.tick(Math.min(left,1/60))
- hud();if(game.over)end()
+ hud();dusk();if(game.over)end()
  }
  arm+=((game.stop||mode==='menu'?1:0)-arm)*Math.min(1,dt*12)
  moving.length=0
@@ -217,6 +262,7 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
+$('playText').textContent=L('PLAY','ИГРАТЬ')
 menu(unlocked());requestAnimationFrame(frame)
 
 function starGoal(g,result=false){

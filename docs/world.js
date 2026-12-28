@@ -249,6 +249,7 @@ function town(){
  if(Math.abs(z)<4)h=2.85
  if(city===3&&i===-1||city===7&&Math.abs(i)<3)continue
  if(city===5&&Math.abs(i)<3)continue
+ if(s>0&&(i===-2||i===-1&&(city===6||city===0)))continue // the landmark plaza
  if(city===3||city===0||city===6){
  skyline(s,z,i)
  continue
@@ -269,7 +270,7 @@ function town(){
  if(city===1||city===4)for(let j=0;j<9;j++)part(-s*3.54,1.88,(j-4)*.56,1.22,.29,.56,city===1?(i%2?'#763142':'#214941'):j%2?white:(i%2?red:'#23bfa9'))
  }
  for(let i=-4;i<=4;i++){
- let z=i*7+s*4.85;if(![0,5,7].includes(city)||Math.abs(z)<(city===0?11:city===7?12:4))continue
+ let z=i*7+s*4.85;if(![0,5,7].includes(city)||Math.abs(z)<(city===0?11:city===7?12:4)||s>0&&Math.abs(z-landmarkZ)<4.6)continue
  group(s*(half+1.67),z)
  shadow(0,0,3.2,2.86,.21)
  part(0,.36,0,1.73,.38,1.88,'#fff0d6');part(0,.55,0,1.58,.07,1.73,'#67ba57')
@@ -300,6 +301,7 @@ function town(){
  }
  }
  district()
+ landmark()
  list=moving
 }
 // Streets are built from the same city ID as the corresponding postcard.
@@ -366,11 +368,13 @@ function district(){
  }
  if(city===7){
  for(let s of [-1,1])for(let z of [-10,-6,6,10]){
+ if(s>0&&z===-10)continue
  group(s*(half+3.75),z)
  part(0,.22,0,3.5,.18,3.8,'#529746')
  for(let j=0;j<5;j++)for(let k=0;k<6;k++)ball((j-2)*.63,.42,(k-2.5)*.58,.61,.35,.56,[white,red,'#f15385',gold][(j+Math.abs(3-k))%4])
  }
  for(let side of [-1,1])for(let z of [-12,12]){
+ if(side>0&&z<0)continue
  group(side*(half+1.5),z)
  post(0,1.87,0,.13,3.45,'#365e78')
  for(let j of [-1,1]){
@@ -395,5 +399,92 @@ function district(){
  part(-s*2.82,4.58,0,5.72,.07,.075,ink)
  part(-s*2.7,4.48,0,.07,.19,.16,gold)}
  for(let s of [-1,1]){group(s*1.5,0);part(0,4.5,0,.035,.032,37,'#566073')}
+ }
+}
+
+// One recognisable landmark per city, on the far right pavement: pedestrians never walk there.
+const landmarkZ=-13.5
+function landmark(){
+ const big=[2,.92,1.3,1.35,1.12,1.35,2,1.7][city]
+ group(half+[3.9,1.95,2.45,2.75,2.05,2.75,3.9,2.75][city],landmarkZ,0,.2,big)
+ shadow(0,0,4.2,3.6)
+ part(0,.1,0,3.5,.2,3.1,'#efe6d4')
+ // square tower made of stacked blocks: [bottom, height, width, colour]
+ const stack=(rows,x=0,z=0)=>{for(let [y,h,w,c,d=w] of rows)part(x,y+h/2,z,w,h,d,c)}
+ if(city===1||city===0){
+ // Eiffel Tower / Tokyo Tower: four legs that lean together, two decks, a spire.
+ const tokyo=city===0,iron='#8a5f45',dark='#6d4937',n=26
+ for(let j=0;j<n;j++){
+ const k=j/n,r=1.22*(1-k)**1.75+.1,y=.2+j*.203,c=tokyo?(j%8<5?'#f4492f':white):j%4?iron:dark
+ if(r>.3)for(let a of [-1,1])for(let b of [-1,1])part(a*r,y+.1,b*r,.42-k*.12,.22,.42-k*.12,c)
+ else part(0,y+.1,0,r*2+.1,.22,r*2+.1,c)
+ }
+ const deck=tokyo?white:'#a9785a'
+ part(0,1.55,0,2.1,.2,2.1,deck);part(0,3.05,0,1.15,tokyo?.42:.2,1.15,deck)
+ for(let z of [-1,1])part(0,1.36,z*.86,1.5,.16,.14,dark)
+ post(0,5.9,0,.12,1.5,tokyo?'#f4492f':dark)
+ }
+ if(city===2){
+ const stone='#dcb878',edge='#b98d4e'
+ stack([[.2,.5,1.5,edge],[.7,3.2,1.12,stone],[3.9,1.25,1.36,stone],[5.15,.18,1.55,edge],[5.33,.4,1.16,'#3f5263'],[5.73,.4,.8,'#4d6375'],[6.13,.45,.42,'#3f5263']])
+ for(let x of [-.36,0,.36])part(x,2.3,.58,.12,2.9,.06,edge)
+ for(let x of [-.36,0,.36])part(-.58,2.3,x,.06,2.9,.12,edge)
+ part(0,4.53,.69,1.06,1.06,.06,ink);ball(0,4.53,.72,.94,.94,.1,white)
+ part(0,4.68,.79,.07,.36,.04,ink);part(.12,4.53,.79,.28,.07,.04,ink)
+ part(-.69,4.53,0,.06,1.06,1.06,ink);ball(-.72,4.53,0,.1,.94,.94,white)
+ post(0,6.85,0,.08,.6,gold)
+ }
+ if(city===3){
+ // Statue of Liberty
+ const jade='#7fc4ae',fold='#62a893'
+ stack([[.2,.45,2.3,'#c9b795'],[.65,1.5,1.3,'#dccaa6'],[2.15,.2,1.55,'#c9b795']])
+ for(let [y,w] of [[2.35,1.08],[2.8,.98],[3.25,.9],[3.7,.84]])post(0,y+.23,0,w,.47,jade)
+ for(let x of [-.28,0,.28])part(x,3.05,.46,.09,1.35,.1,fold)
+ ball(0,4.5,0,.62,.68,.62,jade)
+ for(let j=-3;j<=3;j++)part(j*.15,4.93+.12*(1-Math.abs(j)/3),0,.07,.38,.09,fold)
+ part(.5,4.45,0,.22,1.15,.22,jade);post(.5,5.12,0,.34,.16,fold);ball(.5,5.42,0,.34,.5,.34,gold)
+ part(-.5,3.75,.25,.34,.62,.2,fold)
+ }
+ if(city===4){
+ // windmill
+ for(let j=0;j<6;j++)post(0,.4+j*.5,0,1.75-j*.15,.52,j<2?'#8c4a3a':j%2?'#5a6b52':'#66785d')
+ post(0,1.42,0,2.1,.14,white)
+ ball(0,3.35,0,1.12,.95,1.12,'#4a3a35')
+ part(0,3.35,.62,.24,.24,.3,ink)
+ for(let j=1;j<=7;j++)for(let [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]])part(a*j*.17,3.35+b*j*.17,.8,j<2?.2:.32,j<2?.2:.32,.07,j<2?'#7d5a3c':j%2?white:'#e7dcc3')
+ }
+ if(city===5){
+ // Marina Bay Sands: three towers under one long deck
+ for(let x of [-1.12,0,1.12]){
+ for(let j=0;j<7;j++)part(x,.45+j*.55,.22-j*.035,.74,.5,1.15-j*.05,j%2?'#a9d5df':'#e9eef0')
+ }
+ part(0,4.2,.1,3.5,.24,1.15,'#f3efe4');part(1.85,4.2,.1,.5,.2,.8,'#f3efe4')
+ part(0,4.35,.1,3.2,.08,.85,'#4bbfe0')
+ for(let x of [-1.35,-.7,.7,1.35])ball(x,4.55,-.15,.36,.4,.36,'#4fa648')
+ }
+ if(city===6){
+ // Burj Khalifa: three wings that step back in turn
+ const tone=['#c3d8e2','#a6c3d1']
+ for(let j=0;j<12;j++){
+ const y=.2+j*.5,w=1.2*(1-j/13)+.2
+ post(0,y+.25,0,w*.85,.5,tone[j%2])
+ if(j<9)for(let a=0;a<3;a++){
+ const q=a*2.094+.5,rr=.72*(1-(j+(a+j)%3*.8)/10)
+ if(rr>.1)post(Math.sin(q)*rr,y+.25,Math.cos(q)*rr,w*.62,.5,tone[(j+a)%2])
+ }}
+ post(0,6.75,0,.16,1.2,white);post(0,7.6,0,.07,.8,white)
+ }
+ if(city===7){
+ // Baiterek: white trunk, ribs opening like branches, golden sphere
+ post(0,.35,0,2.3,.3,'#d9e4ea');post(0,2,0,.5,3.4,'#dfeaf0')
+ const n=10
+ for(let j=0;j<n;j++){
+ const a=j/n*Math.PI*2
+ for(let q=0;q<12;q++){
+ const k=q/11,r=q<3?.75-q*.12:.42+.95*Math.max(0,(k-.3)/.7)**1.7
+ post(Math.sin(a)*r,.55+q*.42,Math.cos(a)*r,.13,.46,white)
+ }}
+ ball(0,4.55,0,1.62,1.62,1.62,gold);ball(-.22,4.95,.3,.7,.6,.7,'#ffdf7a')
+ post(0,4.55,0,1.68,.1,'#d99a12')
  }
 }

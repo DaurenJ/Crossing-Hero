@@ -1,4 +1,5 @@
 @font-face{font-family:Hero;src:url(title.woff2)}
+@font-face{font-family:Hero;src:url(title-ru.woff2);unicode-range:U+400-4FF}
 *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
 body{margin:0;background:#9cd478;color:#fff;font:clamp(17px,2.9vh,26px) Hero,Arial,sans-serif;overflow:hidden;--n:#162c4b;--y:#ffce23;--top:max(env(safe-area-inset-top),16px)}
 canvas,main,#weather,#modal,#menu,#hud{position:absolute;inset:0;width:100%;height:100%}
@@ -36,10 +37,8 @@ em{color:var(--y);font-style:normal;-webkit-text-stroke:1px #b86e10}
 @media(max-width:365px){.counter,#timer{padding:.33em .26em}#sound{right:1%}#pauseBtn{left:1%}}
 @media(max-height:520px){#actions{bottom:4%;display:flex;gap:1vw;font-size:14px}#control{display:flex}article{font-size:14px;padding:.6em}.grid button{min-height:34px}#endless{width:auto}}
 .warm{background:#ffb13715}.evening{background:linear-gradient(#463da160,#fe8e4750);mix-blend-mode:multiply}
-.rain{background:repeating-linear-gradient(110deg,#233a6e20 0 19px,#bce9ff38 20px,#233a6e20 21px 49px);animation:rain .7s linear infinite}
 .snow{background-image:radial-gradient(white 1px,transparent 2px),radial-gradient(white 2px,transparent 3px);background-size:53px 61px,91px 89px;animation:snow 6s linear infinite}
 @keyframes snow{to{background-position:53px 244px,-91px 178px}}
-@keyframes rain{to{background-position:-52px 0}}
 #album{position:absolute;top:var(--top);left:3%;padding:0;width:clamp(42px,6vh,58px);aspect-ratio:1;min-height:0;border-radius:50%}
 #postcard{position:absolute;inset:0;overflow:hidden;text-align:center;background:#0e2039;cursor:pointer;isolation:isolate}
 #view,#postcard:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
@@ -73,3 +72,24 @@ em{color:var(--y);font-style:normal;-webkit-text-stroke:1px #b86e10}
 #state.teach{font:700 clamp(12px,3.65vw,17px)/1.25 system-ui;max-width:94vw;white-space:normal;text-align:center;width:max-content}
 @media(max-height:520px){#state.teach{max-width:43vw}}
 #warning.clear{background:#14734c}.rating{font:700 clamp(13px,3.7vw,17px)/1.45 system-ui;max-width:92vw;margin:4px auto}
+
+#weather{overflow:hidden}
+#weather:after{content:'';position:absolute;inset:0;background:linear-gradient(#141c5c,#2b1f5e);opacity:calc(var(--dusk,0)*.5)}
+.rain{background:#40567a2b}
+.rain:before,.petals:before{content:'';position:absolute;inset:-260px;will-change:transform}
+.rain:before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='240'><path d='M70 82l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.39'/><path d='M111 127l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.41'/><path d='M27 10l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.51'/><path d='M84 209l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.75'/><path d='M25 61l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.56'/><path d='M102 75l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.66'/><path d='M37 72l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.44'/><path d='M16 169l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.67'/><path d='M79 54l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.42'/><path d='M84 165l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.70'/><path d='M105 27l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.69'/><path d='M96 176l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.51'/><path d='M73 50l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.45'/><path d='M81 27l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.73'/><path d='M150 81l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.35'/><path d='M84 151l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.63'/><path d='M89 200l-5 17' stroke='%23e6f2ff' stroke-width='1.5' stroke-linecap='round' opacity='0.55'/></svg>");animation:rain .62s linear infinite}
+.petals:before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><ellipse cx='115' cy='118' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(153 115 118)'/><ellipse cx='83' cy='120' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(115 83 120)'/><ellipse cx='51' cy='69' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(78 51 69)'/><ellipse cx='76' cy='218' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(11 76 218)'/><ellipse cx='30' cy='21' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(118 30 21)'/><ellipse cx='170' cy='81' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(132 170 81)'/><ellipse cx='146' cy='175' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(120 146 175)'/><ellipse cx='189' cy='97' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(37 189 97)'/><ellipse cx='182' cy='60' rx='4.6' ry='2.7' fill='%23ffb3cb' opacity='.9' transform='rotate(17 182 60)'/></svg>");animation:petals 9s linear infinite}
+@keyframes rain{to{transform:translate(-60px,240px)}}
+@keyframes petals{to{transform:translate(-240px,240px)}}
+#combo{position:absolute;left:50%;top:27%;opacity:0;font-size:1.35em;white-space:nowrap;pointer-events:none;-webkit-text-stroke:.2em var(--n);paint-order:stroke fill;transform:translateX(-50%)}
+#combo b{font-weight:400;color:#64fca1}#combo.hot{font-size:1.75em}#combo.hot b{color:var(--y)}
+#combo.show{animation:combo 1.35s ease-out}
+@keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.4)}16%{opacity:1;transform:translateX(-50%) scale(1.15)}28%{transform:translateX(-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
+.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translate(-7px,3px)}45%{transform:translate(6px,-3px)}70%{transform:translate(-3px,2px)}}
+.record{font-weight:400;color:#e57a00}
+.countdown{position:relative;overflow:hidden}
+.countdown:after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--n);transform-origin:left;animation:countdown 6s linear forwards}
+@keyframes countdown{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){#weather:before,.shake{animation:none!important}}
+#modal .rating{color:#4a5f7d;display:block;margin-top:.7em}

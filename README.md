@@ -14,4 +14,4 @@ The source in `docs/` runs directly in a browser. GitHub Pages uses `main` and `
 
 Edit simulation and scoring in `docs/sim.js`, rendering in `docs/world.js`, controls and sound in `docs/app.js`, and postcards in `docs/photos.js`. Preserve city IDs and the localStorage key for existing players.
 
-Photo credits and licenses appear in the in-game album and `docs/photos.js`. See `docs/THREE-LICENSE.txt` and `docs/FONT-LICENSE.txt` for bundled dependencies.
+Photo credits and licenses appear in the in-game album and `docs/photos.js`. See `docs/THREE-LICENSE.txt` and `docs/FONT-LICENSE.txt` and `docs/FONT-RU-LICENSE.txt` for bundled dependencies.

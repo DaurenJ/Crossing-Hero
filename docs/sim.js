@@ -180,6 +180,7 @@ class Round{
  if(!this.stop&&!this.side.length&&!this.walkers.some(w=>w.state===2)&&this.batchPeople>=2&&this.batchCars>=2){
  this.chain=this.clean?Math.min(5,this.chain+1):0
  this.bonus+=10*this.chain
+ if(this.chain)this.fx('chain',this.chain)
  this.batchPeople=this.batchCars=0;this.clean=true
  }
  this.score=Math.max(0,this.people*15+this.cars*10+this.bonus-this.errors*25)

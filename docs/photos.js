@@ -35,7 +35,7 @@ function album(){
  mode='album'
  $('postcard').hidden=true
  $('menu').hidden=$('hud').hidden=true
- dialog('Album · '+tour.filter(i=>save.stars[i]).length+'/8','',[home],true)
+ dialog(L('Album','Альбом')+' · '+tour.filter(i=>save.stars[i]).length+'/8','',[home],true)
  for(const i of tour){
  const b=document.createElement('button')
  b.disabled=!save.stars[i]
@@ -57,7 +57,7 @@ function showPhoto(i,win){
  $('destination').innerHTML=flag+' '+cities[i]+'<div>'+street+'</div>'
  const stars=win?game.stars:save.stars[i]
  $('award').textContent='★'.repeat(stars)+'☆'.repeat(3-stars)
- $('points').textContent=win?game.score+' pts  ·  '+game.people+' '+String.fromCodePoint(0x1f6b6)+'  ·  '+game.cars+' '+String.fromCodePoint(0x1f697):''
+ $('points').textContent=win?game.score+L(' pts',' очков')+'  ·  '+game.people+' '+String.fromCodePoint(0x1f6b6)+'  ·  '+game.cars+' '+String.fromCodePoint(0x1f697):''
  if(win&&stars<3){
  const note=document.createElement('div')
  note.className='rating';note.textContent=starGoal(game,true);$('points').append(note)
@@ -73,11 +73,11 @@ function showPhoto(i,win){
  if(win){
  button(icon('home'),()=>menu(unlocked()),'Home')
  if(next!=null&&accessible(next))button(icon('play')+cities[next],proceed,'Next')
- else button('Album',album,'Album')
+ else button(L('Album','Альбом'),album,'Album')
  }else{
  const open=tour.filter(id=>save.stars[id]),k=open.indexOf(i)
  if(open.length>1)button('‹',()=>showPhoto(open[(k+open.length-1)%open.length],false),'Previous')
- button('Album',album,'Album')
+ button(L('Album','Альбом'),album,'Album')
  const streetView=savedStreet(i)
  if(streetView){
  let inGame=false
@@ -93,6 +93,7 @@ function showPhoto(i,win){
  }
  if(open.length>1)button('›',()=>showPhoto(open[(k+1)%open.length],false),'Next')
  }
+ if(win&&next!=null&&accessible(next))travel.lastElementChild.classList.add('countdown')
  card.onclick=e=>{if(!e.target.closest('button,a'))proceed()}
 }
 document.getElementById('album').onclick=album
